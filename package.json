@@ -1,0 +1,22 @@
+{
+  "name": "erpsys",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "preview": "pnpm --filter @erpsys/server preview",
+    "bundle:budget": "node scripts/bundle-budget.mjs",
+    "check": "pnpm -r run check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:load": "node load/run.mjs"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/user-event": "^14.6.7",
+    "autocannon": "^8.0.0",
+    "jsdom": "^30.1.1",
+    "mongodb": "^7.6.0",
+    "vitest": "^5.0.1"
+  }
+}
