@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="680" viewBox="0 0 1440 680">
+  <title>4.2.2 Physical / Deployment Design — ERPSYS</title>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #0f172a; }
+    .title { font-size: 17px; font-weight: 700; text-anchor: middle; }
+    .sub { font-size: 13px; fill: #475569; text-anchor: middle; }
+    .card-title { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .card-sub { font-size: 13px; fill: #334155; text-anchor: middle; }
+    .edge-label { font-size: 12.5px; font-weight: 600; fill: #0f172a; text-anchor: middle; }
+    .legend { font-size: 13px; fill: #334155; }
+    .group { stroke: #475569; stroke-width: 1.8; rx: 12; }
+    .card { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; rx: 8; }
+    .subcard { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.2; rx: 6; }
+    .pill { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.1; }
+    .link { fill: none; stroke: #334155; stroke-width: 1.8; }
+    .dash { fill: none; stroke: #334155; stroke-width: 1.8; stroke-dasharray: 7 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="680" fill="#ffffff"/>
+
+  <!-- 1. User Device -->
+  <rect class="group" x="36" y="135" width="230" height="295" fill="#faf5ff"/>
+  <text class="title" x="151" y="170">User Device</text>
+  <text class="sub" x="151" y="191">Laptop or Phone</text>
+
+  <rect class="card" x="56" y="212" width="190" height="196"/>
+  <text class="card-title" x="151" y="242">Web Browser</text>
+  <rect class="subcard" x="72" y="260" width="158" height="60"/>
+  <text class="card-title" x="151" y="286">React 19 SPA</text>
+  <text class="card-sub" x="151" y="306">Vite production bundle</text>
+  <rect class="subcard" x="72" y="332" width="158" height="56"/>
+  <text class="card-title" x="151" y="357">Turnstile Widget</text>
+  <text class="card-sub" x="151" y="376">Bot check on sign-in</text>
+
+  <!-- 2. Cloudflare Edge -->
+  <rect class="group" x="346" y="135" width="240" height="295" fill="#fff7ed"/>
+  <text class="title" x="466" y="170">Cloudflare Edge</text>
+  <text class="sub" x="466" y="191">Proxied DNS for domain</text>
+
+  <rect class="card" x="366" y="212" width="200" height="58"/>
+  <text class="card-title" x="466" y="238">TLS Termination</text>
+  <text class="card-sub" x="466" y="257">Edge SSL certificate</text>
+
+  <rect class="card" x="366" y="282" width="200" height="58"/>
+  <text class="card-title" x="466" y="308">WAF &amp; DDoS</text>
+  <text class="card-sub" x="466" y="327">Managed edge rules</text>
+
+  <rect class="card" x="366" y="352" width="200" height="58"/>
+  <text class="card-title" x="466" y="378">Turnstile</text>
+  <text class="card-sub" x="466" y="397">Token verified by API</text>
+
+  <!-- 3. Ubuntu VM -->
+  <rect class="group" x="666" y="45" width="350" height="470" fill="#f0f9ff"/>
+  <text class="title" x="841" y="80">Ubuntu VM</text>
+  <text class="sub" x="841" y="101">Single Application Host</text>
+
+  <rect class="card" x="690" y="122" width="302" height="122"/>
+  <text class="card-title" x="841" y="150">Web Server (:443)</text>
+  <text class="card-sub" x="841" y="170">Static files + reverse proxy</text>
+  <rect class="subcard" x="710" y="184" width="262" height="44"/>
+  <text class="card-sub" x="841" y="211">Built React SPA (HTML · JS · CSS)</text>
+
+  <path class="link" d="M841,244 V292" marker-end="url(#arrow)"/>
+  <rect class="pill" x="741" y="255" width="200" height="22" rx="11"/>
+  <text class="edge-label" x="841" y="270">Internal proxy (127.0.0.1:3001)</text>
+
+  <rect class="card" x="690" y="294" width="302" height="200"/>
+  <text class="card-title" x="841" y="322">Node.js Application</text>
+  <text class="card-sub" x="841" y="341">systemd service</text>
+  <rect class="subcard" x="710" y="356" width="262" height="56"/>
+  <text class="card-title" x="841" y="381">Express REST API</text>
+  <text class="card-sub" x="841" y="400">Enrollment rules and records</text>
+  <rect class="subcard" x="710" y="422" width="262" height="56"/>
+  <text class="card-title" x="841" y="447">Better Auth</text>
+  <text class="card-sub" x="841" y="466">Sessions and Google sign-in</text>
+
+  <!-- 4. Managed & External Services -->
+  <rect class="group" x="1136" y="45" width="268" height="96" fill="#ecfdf5"/>
+  <text class="title" x="1270" y="84">MongoDB Atlas</text>
+  <text class="sub" x="1270" y="106">Managed database · replica set</text>
+  <text class="sub" x="1270" y="125">TLS encrypted</text>
+
+  <rect class="group" x="1136" y="170" width="268" height="96" fill="#fff7ed"/>
+  <text class="title" x="1270" y="209">Cloudflare Workers AI</text>
+  <text class="sub" x="1270" y="231">Managed AI service</text>
+  <text class="sub" x="1270" y="250">Student chat assistant</text>
+
+  <rect class="group" x="1136" y="295" width="268" height="96" fill="#eff6ff"/>
+  <text class="title" x="1270" y="334">Google APIs</text>
+  <text class="sub" x="1270" y="356">External service</text>
+  <text class="sub" x="1270" y="375">OAuth 2.0 · Forms · Calendar</text>
+
+  <rect class="group" x="1136" y="420" width="268" height="96" fill="#fff7ed"/>
+  <text class="title" x="1270" y="459">Cloudflare R2</text>
+  <text class="sub" x="1270" y="481">Private object storage</text>
+  <text class="sub" x="1270" y="500">Evidence uploads bucket</text>
+
+  <!-- Connections -->
+  <path class="link" d="M266,245 H346" marker-end="url(#arrow)"/>
+  <rect class="pill" x="267" y="216" width="78" height="22" rx="11"/>
+  <text class="edge-label" x="306" y="231">HTTPS 443</text>
+
+  <path class="link" d="M586,245 H690" marker-end="url(#arrow)"/>
+  <rect class="pill" x="599" y="216" width="78" height="22" rx="11"/>
+  <text class="edge-label" x="638" y="231">HTTPS 443</text>
+
+  <path class="link" d="M992,360 H1036 V93 H1136" marker-end="url(#arrow)"/>
+  <rect class="pill" x="1032" y="82" width="98" height="22" rx="11"/>
+  <text class="edge-label" x="1081" y="97">mongodb+srv</text>
+
+  <path class="link" d="M992,380 H1054 V218 H1136" marker-end="url(#arrow)"/>
+  <rect class="pill" x="1036" y="207" width="90" height="22" rx="11"/>
+  <text class="edge-label" x="1081" y="222">HTTPS REST</text>
+
+  <path class="link" d="M992,400 H1054 V343 H1136" marker-end="url(#arrow)"/>
+  <rect class="pill" x="1034" y="332" width="94" height="22" rx="11"/>
+  <text class="edge-label" x="1081" y="347">OAuth 2.0</text>
+
+  <path class="link" d="M992,420 H1036 V468 H1136" marker-end="url(#arrow)"/>
+  <rect class="pill" x="1032" y="457" width="98" height="22" rx="11"/>
+  <text class="edge-label" x="1081" y="472">S3 API HTTPS</text>
+
+  <!-- Direct R2 upload -->
+  <path class="dash" d="M151,430 V575 H1270 V516" marker-end="url(#arrow)"/>
+  <rect class="pill" x="455" y="563" width="510" height="24" rx="12"/>
+  <text class="edge-label" x="710" y="579">HTTPS PUT with presigned URL — evidence upload goes directly to R2</text>
+
+  <!-- Legend -->
+  <path class="link" d="M36,635 H96" marker-end="url(#arrow)"/>
+  <text class="legend" x="108" y="640">Standard request path (Client → Edge → VM → Service)</text>
+  <path class="dash" d="M490,635 H550" marker-end="url(#arrow)"/>
+  <text class="legend" x="562" y="640">Direct browser upload (bypasses VM)</text>
+</svg>

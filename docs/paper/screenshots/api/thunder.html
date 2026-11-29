@@ -1,0 +1,172 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Thunder Client view</title>
+<style>
+  /* Palette sampled from the ERPSYS figures already embedded in the paper */
+  :root {
+    --bg: #121314; --line: #3e3e3f; --accent: #297aa0; --row: #1f2021;
+    --text: #bfbfbf; --white: #ffffff; --muted: #8c8c8c; --lineno: #858889;
+    --key: #7ee787; --str: #a5d6ff; --num: #79c0ff; --punct: #bbbebf; --sup: #3db7f0;
+    --ok: #2fb12f; --bad: #f14c4c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); font: 13.5px "Segoe UI", sans-serif; overflow: hidden; text-rendering: geometricPrecision; }
+  .pane > * { flex-shrink: 0; }
+  .pane > .grow { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  #app { display: flex; width: 100vw; height: 100vh; }
+  #app.measuring { height: auto; min-height: 100vh; }
+  #app.measuring .pane { height: auto; overflow: visible; }
+  #app.measuring .pane > .grow { flex: none; height: auto; overflow: visible; }
+  .pane { width: 50%; height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .pane.left { border-right: 1px solid var(--line); padding: 0 0 0 12px; }
+  .pane.right { padding: 0 0 0 20px; }
+
+  .urlrow { display: flex; min-height: 34px; margin: 20px 16px 0 0; border: 1px solid var(--line); border-radius: 3px; }
+  .method { width: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 9px; border-right: 1px solid var(--line); font-size: 12.5px; flex-shrink: 0; }
+  .method svg { width: 12px; }
+  .url { flex: 1; display: flex; align-items: center; padding: 6px 7px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; line-height: 18px; font-size: 13px; }
+  .send { width: 65px; background: var(--accent); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 14.5px; flex-shrink: 0; }
+
+  .tabs { display: flex; height: 40px; align-items: flex-end; border-bottom: 1px solid var(--line); margin-right: 0; }
+  .tab { padding: 0 2px 8px; margin: 0 14px 0 4px; font-size: 14px; color: var(--muted); border-bottom: 3px solid transparent; position: relative; top: 1px; white-space: nowrap; }
+  .tab.on { color: var(--text); border-color: var(--accent); }
+  .tab sup { color: var(--sup); font-size: 9.5px; margin-left: 2px; vertical-align: 6px; }
+  .left .tabs .tab:first-child { margin-left: 0; }
+  .sub { display: flex; margin: 22px 0 0 8px; gap: 0; }
+  .sub .tab { margin: 0 24px 0 0; font-size: 14px; padding-bottom: 7px; border-bottom-width: 2px; }
+  .sub .tab.on { border-color: var(--accent); }
+
+  .label { display: flex; justify-content: space-between; align-items: baseline; margin: 20px 20px 6px 8px; }
+  .label .t { font-size: 16px; font-weight: 300; color: var(--text); }
+  .label .r { font-size: 12.5px; color: var(--text); }
+  .editor { margin: 0 20px 20px 8px; border: 1px solid var(--line); flex: 1; overflow: hidden; padding-top: 4px; }
+
+  .code { font: 13.5px/19px Consolas, monospace; white-space: pre; color: var(--punct); }
+  .code .ln { display: inline-block; width: 44px; padding-right: 18px; text-align: right; color: var(--lineno); }
+  .code .k { color: var(--key); } .code .s { color: var(--str); } .code .n { color: var(--num); }
+  .code .g { display: inline-block; }
+
+  .auth-none { margin: 30px 0 0 22px; font-size: 16px; font-weight: 300; }
+
+  .hdrs .title { display: flex; justify-content: space-between; align-items: center; margin: 22px 20px 14px 12px; }
+  .hdrs .title .t { font-size: 16px; font-weight: 300; }
+  .hdrs .title .r { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+  .box { width: 14px; height: 14px; border: 1px solid var(--muted); border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; }
+  .box.on { background: transparent; }
+  .box.on::after { content: ""; width: 7px; height: 4px; border-left: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); transform: rotate(-45deg) translate(1px,-1px); }
+  .hrow { display: flex; align-items: center; height: 32px; margin: 0 20px 0 10px; font-size: 12.5px; }
+  .hrow.first { background: var(--row); }
+  .hrow .box { margin: 0 10px 0 4px; }
+  .hrow .name, .hrow .val { height: 100%; display: flex; align-items: center; padding-left: 6px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .hrow .name { width: 46%; margin-right: 10px; } .hrow .val { flex: 1; }
+  .hrow.first .name, .hrow.first .val { border-bottom-color: transparent; }
+  .hrow.ph { color: var(--muted); } .hrow .x { width: 22px; text-align: center; color: var(--muted); }
+  .hrow + .hrow { margin-top: 8px; }
+
+  .stats { display: flex; gap: 26px; height: 34px; margin: 20px 0 0 6px; align-items: center; font-size: 14px; font-weight: 600; color: var(--text); }
+  .stats b { font-weight: 600; } .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .right .tabs { padding-right: 0; }
+  .icons { margin-left: auto; display: flex; gap: 30px; padding: 0 12px 10px 0; font-size: 14px; }
+  .resp { flex: 1; overflow: hidden; padding-top: 4px; position: relative; }
+  .wl, .jl { display: flex; align-items: flex-start; padding-right: 90px; }
+  .wl .ln, .jl .ln { flex: none; }
+  .wl span:last-child, .jl .content { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+  .copy { background: var(--bg); position: absolute; right: 26px; top: 8px; border: 1px solid var(--line); border-radius: 3px; padding: 5px 10px; font-size: 13.5px; color: var(--muted); }
+  .pill { position: absolute; right: 30px; bottom: 10px; display: flex; gap: 22px; align-items: center; font-size: 13px; }
+  .pill span:first-child { background: var(--row); color: var(--white); padding: 4px 12px; border-radius: 12px; }
+
+  .section { margin: 22px 20px 0 2px; }
+  .section .t { font-size: 18px; font-weight: 300; margin-bottom: 16px; }
+  .section .v { font-size: 13.5px; margin-bottom: 24px; }
+  table { width: calc(100% - 22px); border-collapse: collapse; font-size: 13.5px; margin-left: 2px; }
+  th { text-align: left; font-weight: 600; color: var(--white); padding: 12px 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; word-break: break-all; line-height: 20px; }
+  th:first-child, td:first-child { width: 31%; border-right: 1px solid var(--line); word-break: normal; overflow-wrap: anywhere; }
+  .manage { float: right; border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; font-size: 13.5px; margin-top: -6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const chevron = '<svg viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" fill="none" stroke="#ccc" stroke-width="1.2"/></svg>'
+
+// One JSON line -> colored HTML (keys, strings, numbers/booleans, punctuation).
+function paint(line) {
+  return esc(line).replace(/"((?:[^"\\]|\\.)*)"(\s*:)?|-?\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b|\b(?:true|false|null)\b/g,
+    (m, body, colon) => {
+      if (body !== undefined) return colon ? `<span class="k">"${body}"</span>${colon}` : `<span class="s">"${body}"</span>`
+      return `<span class="n">${m}</span>`
+    })
+}
+// Wrap long JSON lines (like Google Auth URLs) cleanly so no URL is ever clipped or truncated.
+function codeLines(text, { json, max, start = 0 }) {
+  const lines = (text === '' ? [''] : text.split('\n')).slice(start, start + max)
+  if (!json) return lines.map((l, i) => `<div class="wl"><span class="ln">${start + i + 1}</span><span>${esc(l)}</span></div>`).join('')
+  return lines.map((l, i) => {
+    const depth = Math.max(l.match(/^ */)[0].length / 2 - 1, 0)
+    return `<div class="jl"><span class="ln">${start + i + 1}</span><span class="content">${'<span class="g">  </span>'.repeat(depth)}${paint(l.slice(depth * 2))}</span></div>`
+  }).join('')
+}
+
+function render(d) {
+  const reqTabs = ['Query', ['Headers', d.reqHeaders.length], 'Auth', ['Body', d.body ? 1 : 0], 'Tests', 'Pre Run']
+  const respTabs = ['Response', ['Headers', d.respHeaders.length], ['Cookies', d.cookies.length], 'Results', 'Docs']
+  const tabRow = (tabs, on, extra = '') => `<div class="tabs">${tabs.map((t) => {
+    const [name, n] = Array.isArray(t) ? t : [t, 0]
+    return `<div class="tab ${name === on ? 'on' : ''}">${name}${n ? `<sup>${n}</sup>` : ''}</div>`
+  }).join('')}${extra}</div>`
+
+  let left
+  if (d.reqTab === 'auth') {
+    left = `<div class="sub">${['None', 'Basic', 'Bearer', 'OAuth 2', 'NTLM', 'AWS'].map((t, i) => `<div class="tab ${i ? '' : 'on'}">${t}</div>`).join('')}</div>
+      <div class="auth-none">No Authentication Selected</div>`
+  } else if (d.reqTab === 'headers') {
+    left = `<div class="hdrs"><div class="title"><span class="t">HTTP Headers</span><span class="r"><span class="box"></span>Raw</span></div>
+      ${d.reqHeaders.map(([k, v], i) => `<div class="hrow ${i ? '' : 'first'}"><span class="box on"></span><span class="name">${esc(k)}</span><span class="val">${esc(v)}</span><span class="x">${i ? '' : '&times;'}</span></div>`).join('')}
+      <div class="hrow ph"><span class="box"></span><span class="name">header</span><span class="val">value</span><span class="x"></span></div></div>`
+  } else {
+    left = `<div class="sub">${['JSON', 'XML', 'Text', 'Form', 'Form-encode', 'GraphQL', 'Binary'].map((t, i) => `<div class="tab ${i ? '' : 'on'}">${t}</div>`).join('')}</div>
+      <div class="label"><span class="t">JSON Content</span><span class="r">Format</span></div>
+      <div class="editor grow"><div class="code">${codeLines(d.body || '', { json: true, max: 60 })}</div></div>`
+  }
+
+  let right
+  if (d.respTab === 'headers') {
+    right = `<div class="grow"><div class="section"><div class="t">Response Headers</div></div>
+      <table><tr><th>Header</th><th>Value</th></tr>${d.respHeaders.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`
+  } else if (d.respTab === 'cookies') {
+    right = `<div class="grow"><div class="section"><div class="t">Request Url</div><div class="v">${esc(d.url)}</div>
+      <div class="t">Response Cookies <span class="manage">Manage Cookies</span></div></div>
+      <table><tr><th>Name</th><th>Value</th></tr>${d.cookies.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></div>`
+  } else {
+    right = `<div class="resp grow"><div class="code">${codeLines(d.text, { json: d.isJson, max: 60, start: d.start || 0 })}</div>
+</div>`
+  }
+
+  const cls = d.status < 300 ? 'ok' : 'bad'
+  document.getElementById('app').innerHTML = `
+    <div class="pane left">
+      <div class="urlrow"><div class="method">${d.method}${chevron}</div><div class="url">${esc(d.url)}</div><div class="send">Send</div></div>
+      ${tabRow(reqTabs, { auth: 'Auth', headers: 'Headers', body: 'Body' }[d.reqTab])}
+      ${left}
+    </div>
+    <div class="pane right">
+      <div class="stats"><span>Status: <b class="${cls}">${d.status} ${esc(d.reason)}</b></span><span>Size: <b class="ok">${d.size}</b></span><span>Time: <b class="ok">${d.time} ms</b></span></div>
+      ${tabRow(respTabs, { response: 'Response', headers: 'Headers', cookies: 'Cookies' }[d.respTab], '<div class="icons"><span>&lt;/&gt;</span><span>&#8801;</span></div>')}
+      ${right}
+    </div>`
+}
+
+function measureHeight(maxHeight = 840) {
+  const app = document.getElementById('app')
+  app.classList.add('measuring')
+  const h = Math.ceil(app.scrollHeight) + 16
+  app.classList.remove('measuring')
+  return Math.max(420, Math.min(h, maxHeight))
+}
+</script>
+</body>
+</html>
